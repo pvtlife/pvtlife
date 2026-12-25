@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PVT Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--wa-header-bg:#005c97;--wa-accent-blue:#34B7F1;--wa-message-out-bg:#e1f6fb;--wa-message-in-bg:#ffffff;--wa-app-bg:#f0f2f5;--wa-chat-bg:#e5ddd5;--wa-icon-color:#f0f2f5;--wa-text-primary:#111b21;--wa-text-secondary:#667781;--wa-border-color:#e9edef;--wa-active-tab-indicator:var(--wa-accent-blue);--wa-button-color:#008069;--wa-link-color:#00a8e8;--wa-shadow:rgba(17,27,33,.15)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{display:flex;justify-content:center;align-items:center;background:#d1d7db;font-family:Roboto,sans-serif;color:var(--wa-text-primary)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:#0003;border-radius:3px}
+#app-container{position:relative;width:100%;height:100%;max-width:450px;max-height:950px;overflow:hidden;background:var(--wa-app-bg);border-radius:16px;box-shadow:0 8px 30px var(--wa-shadow)}
+.view{display:flex;flex-direction:column;height:100%}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit;width:100%;padding:12px;border:1px solid var(--wa-border-color);border-radius:8px;outline:0}
+input:focus{border-color:var(--wa-accent-blue);box-shadow:0 0 0 3px #34b7f133}
+button:focus-visible{outline:2px solid var(--wa-accent-blue)}
+.btn{padding:10px 16px;border-radius:8px;background:var(--wa-button-color);color:#fff;font-weight:500}
+.btn.alt{background:var(--wa-text-secondary)}
+.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--wa-icon-color);flex:none}
+.icon-btn:hover{background:#ffffff26}
+svg{width:24px;height:24px;fill:currentColor}
+#auth-view{justify-content:center;padding:32px;background:#fff;text-align:center}
+#auth-view h1{color:var(--wa-header-bg);margin-bottom:24px}
+#auth-view form,.modal-content{display:flex;flex-direction:column;gap:12px}
+a{color:var(--wa-link-color);cursor:pointer}
+.error{color:#c62828;font-size:14px;min-height:18px}
+.main-header,.chat-header{background:var(--wa-header-bg);color:#fff}
+.header-top{display:flex;align-items:center;padding:10px 12px}
+.header-top h1{flex:1;font-size:20px}
+.header-nav{display:flex}
+.nav-tab{flex:1;padding:12px;font-weight:500;opacity:.7;border-bottom:3px solid transparent}
+.nav-tab.active{opacity:1;color:var(--wa-accent-blue);border-color:var(--wa-active-tab-indicator)}
+.badge:not(:empty){display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--wa-accent-blue);color:#fff;font-size:12px;line-height:18px}
+#main-content{flex:1;overflow-y:auto;background:#fff}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--wa-border-color)}
+.list-item .emoji{font-size:30px}
+.list-item .details{flex:1;min-width:0}
+.details small{display:block;color:var(--wa-text-secondary)}
+.list-item .actions{display:flex;gap:6px;align-items:center}
+.empty{padding:40px 20px;text-align:center;color:var(--wa-text-secondary)}
+.chat-header{display:flex;align-items:center;gap:4px;padding:8px}
+#chat-title{flex:1;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px;background-color:var(--wa-chat-bg);background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23bdbdbd' fill-opacity='0.15' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E")}
+.message-bubble{max-width:80%;padding:8px 12px;border-radius:10px;box-shadow:0 1px 1px var(--wa-shadow);white-space:pre-wrap;overflow-wrap:anywhere}
+.message-sent{align-self:flex-end;background:var(--wa-message-out-bg);border-top-right-radius:0}
+.message-received{align-self:flex-start;background:var(--wa-message-in-bg);border-top-left-radius:0}
+#chat-input-container{display:flex;gap:8px;padding:8px}
+#chat-input{border-radius:24px}
+#chat-send-btn{background:var(--wa-button-color)}
+.call-view{position:absolute;inset:0;z-index:5;background:#0b2233;color:#fff}
+#remote-video{width:100%;height:100%;object-fit:cover}
+#local-video{position:absolute;top:16px;right:16px;width:110px;height:150px;object-fit:cover;border:2px solid #fff;border-radius:12px;cursor:grab;z-index:2;touch-action:none}
+.call-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:48px 20px;background:linear-gradient(#000a,transparent 35%,transparent 65%,#000a)}
+.caller-info{text-align:center;font-size:22px}
+.call-controls{display:flex;gap:24px}
+.end-btn{background:#e91e63;color:#fff;padding:14px 26px;border-radius:30px}
+.accept-btn{background:#4CAF50;color:#fff;padding:14px 26px;border-radius:30px}
+.modal{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:#0008}
+.modal-content{width:100%;max-height:100%;overflow-y:auto;padding:20px;background:#fff;border-radius:12px;text-align:center}
+/* premium dark */
+:root{--wa-header-bg:#171329;--wa-accent-blue:#e7b955;--wa-message-out-bg:#4b3a8f;--wa-message-in-bg:#221d35;--wa-app-bg:#0f0c1b;--wa-chat-bg:#100d1c;--wa-text-primary:#f1eefb;--wa-text-secondary:#a49dbd;--wa-border-color:#2a2442;--wa-button-color:#6d4fd0;--wa-link-color:#e7b955}
+body{background:#07060d}#auth-view,#main-content,.modal-content{background:#14101f;color:var(--wa-text-primary)}
+input,select,textarea{background:#1d182e;color:var(--wa-text-primary);font:inherit;border-radius:8px}select{padding:8px;border:1px solid var(--wa-border-color)}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-size:28px}
+.shot{width:100%;max-height:55vh;object-fit:contain}.strip{display:flex;gap:6px;overflow-x:auto;flex:none}.strip .btn{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app-container">
+
+<section id="auth-view" class="view hidden">
+  <h1>PVT Life</h1>
+  <form id="login-form">
+    <input placeholder="Username, mobile ya Gmail" required autocomplete="username">
+    <input type="password" placeholder="Password" required autocomplete="current-password">
+    <div id="login-error" class="error"></div>
+    <button class="btn">Log in</button>
+    <p>New here? <a id="show-signup">Sign up</a></p>
+  </form>
+  <form id="signup-form" class="hidden">
+    <input id="su-name" placeholder="Name" required maxlength="30">
+    <input id="su-user" placeholder="@username" required pattern="[A-Za-z0-9_.]{3,20}" title="3-20 letters, numbers, _ ya .">
+    <input id="su-phone" type="tel" placeholder="Mobile number (optional)">
+    <input type="email" placeholder="Email" required autocomplete="email">
+    <input type="password" placeholder="Password (6+ characters)" required minlength="6" autocomplete="new-password">
+    <div id="signup-error" class="error"></div>
+    <button class="btn">Sign up</button>
+    <p>Have an account? <a id="show-login">Log in</a></p>
+  </form>
+</section>
+
+<section id="main-view" class="view hidden">
+  <header class="main-header">
+    <div class="header-top">
+      <h1>PVT Life</h1>
+      <button class="icon-btn" id="add-friend-btn" aria-label="Add Friend"><svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
+      <button class="icon-btn" id="story-btn" aria-label="Story">📷</button>
+      <button class="icon-btn" id="menu-btn" aria-label="Profile & Settings"><svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-tab active" id="nav-home" data-panel="home-content">Chats<span class="badge"></span></button>
+      <button class="nav-tab" id="nav-notifications" data-panel="notifications-content">Updates<span class="badge"></span></button>
+      <button class="nav-tab" id="nav-calls" data-panel="calls-content">Calls<span class="badge"></span></button>
+    </nav>
+  </header>
+  <main id="main-content">
+    <div id="home-content" class="content-panel"></div>
+    <div id="notifications-content" class="content-panel hidden"></div>
+    <div id="calls-content" class="content-panel hidden"></div>
+  </main>
+</section>
+
+<section id="chat-view" class="view hidden">
+  <header class="chat-header">
+    <button class="icon-btn" id="chat-back-btn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <span id="chat-title"></span>
+    <button class="icon-btn" id="voice-call-btn" aria-label="Voice Call"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button>
+    <button class="icon-btn" id="video-call-btn" aria-label="Video Call"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+    <button class="icon-btn" id="chat-more-btn" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+  </header>
+  <select id="chat-mode" aria-label="Chat mode"><option value="keep">Permanent chat</option><option value="day">24 ghante mein delete</option><option value="once">Ek baar dekho</option></select>
+  <div id="chat-messages"></div>
+  <div id="chat-input-container">
+    <button class="icon-btn" id="snap-btn" aria-label="Snap">📷</button>
+    <input id="chat-input" placeholder="Message" autocomplete="off">
+    <button class="icon-btn" id="chat-send-btn" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </div>
+</section>
+
+<section id="video-call-view" class="call-view hidden">
+  <video id="remote-video" autoplay playsinline></video>
+  <video id="local-video" autoplay playsinline muted></video>
+  <div class="call-overlay"><div class="caller-info"></div><div class="call-controls"><button class="end-btn">End Call</button></div></div>
+</section>
+<section id="voice-call-view" class="call-view hidden">
+  <audio id="remote-audio" autoplay></audio>
+  <div class="call-overlay"><div class="caller-info"></div><div class="call-controls"><button class="end-btn">End Call</button></div></div>
+</section>
+
+<div id="profile-setup-modal" class="modal hidden"><div class="modal-content">
+  <h2>Set up your profile</h2>
+  <input id="setup-name" placeholder="Your name" maxlength="30">
+  <input id="setup-user" placeholder="@username" maxlength="20">
+  <input id="setup-emoji" placeholder="Emoji, e.g. 😀" maxlength="4">
+  <button class="btn" id="setup-save">Save profile</button>
+</div></div>
+<div id="add-friend-modal" class="modal hidden"><div class="modal-content">
+  <h2>Add friend</h2>
+  <input id="friend-id" placeholder="@username search karo">
+  <div id="friend-msg" class="error"></div><div id="found"></div>
+  <button class="btn" id="friend-send">Search</button>
+  <button class="btn alt" id="new-group">Naya group banao</button>
+  <button class="btn alt" data-close>Close</button>
+</div></div>
+<div id="profile-view-modal" class="modal hidden"><div class="modal-content">
+  <h2>Profile</h2>
+  <div id="my-av"></div><p><b id="my-id"></b></p>
+  <label>Profile photo<input type="file" id="photo" accept="image/*"></label>
+  <label><input type="checkbox" id="private" style="width:auto"> Private profile</label>
+  <input id="edit-name" maxlength="30" aria-label="Name">
+  <input id="edit-emoji" maxlength="4" aria-label="Emoji">
+  <button class="btn" id="edit-save">Save changes</button>
+  <input type="password" id="old-pw" placeholder="Purana password"><input type="password" id="new-pw" placeholder="Naya password (6+)">
+  <button class="btn" id="pw-save">Password badlo</button>
+  <h3>Blocked users</h3>
+  <div id="blocked-list"></div>
+  <button class="btn alt" id="logout-btn">Log out</button>
+  <button class="btn alt" data-close>Close</button>
+</div></div>
+<div id="camera-modal" class="modal hidden"><div class="modal-content">
+  <video id="cam" class="shot" autoplay playsinline muted></video><img id="preview" class="shot hidden" alt="Snap">
+  <div class="strip" id="filters"></div>
+  <button class="btn" id="snap-take">Photo lo</button><button class="btn alt" id="flip">Camera palto</button>
+  <button class="btn" id="snap-send">Bhejo</button><button class="btn" id="snap-story">Story lagao</button>
+  <button class="btn alt" id="snap-save">Phone mein save</button><button class="btn alt" id="cam-close">Close</button>
+</div></div>
+<div id="view-modal" class="modal hidden"><div class="modal-content"></div></div>
+<div id="incoming-call-modal" class="modal hidden"><div class="modal-content">
+  <h2 id="incoming-text"></h2>
+  <button class="accept-btn" id="accept-call">Accept</button>
+  <button class="end-btn" id="reject-call">Reject</button>
+</div></div>
+</div>
+
+<audio id="ringtone" loop src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="></audio>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+if (!window.firebase || !firebase.auth || !firebase.database) document.body.textContent = 'Firebase load nahi hua. Is file ko hosting link se Safari ya Chrome mein kholo aur internet check karo.';
+</script>
+<script>
+/* ===== Setup ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDRF0R7akGh_fiRnICMRRUPwUejaUhHPu4",
+  authDomain: "pvtlife.firebaseapp.com",
+  databaseURL: "https://pvtlife-default-rtdb.firebaseio.com",
+  projectId: "pvtlife",
+  storageBucket: "pvtlife.firebasestorage.app",
+  messagingSenderId: "573540310307",
+  appId: "1:573540310307:web:610ef383215d4f5037c096"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database();
+const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+let currentUser = null, me = null, currentChatPartner = null, peerConnection = null, localStream = null;
+let call = null, chatOff = null, subs = [], started = false, renderRun = 0;
+const DAY = 864e5;
+let groups = {}, contacts = {}, requests = {}, unread = {}, logs = {};
+
+/* ===== Utilities ===== */
+const $ = id => document.getElementById(id);
+const all = s => document.querySelectorAll(s);
+const showView = id => all('.view').forEach(v => v.classList.toggle('hidden', v.id !== id));
+const showModal = id => all('.modal').forEach(m => m.classList.toggle('hidden', m.id !== id));
+function showPanel(id) {
+  all('.content-panel').forEach(p => p.classList.toggle('hidden', p.id !== id));
+  all('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.panel === id));
+}
+const chatId = uid => [currentUser.uid, uid].sort().join('_');
+const isBlocked = uid => !!(me && me.blocked && me.blocked[uid]);
+const fail = e => alert(e.message);
+function listen(ref, event, fn) {
+  ref.on(event, fn, fail);
+  const off = () => ref.off(event, fn);
+  subs.push(off);
+  return off;
+}
+const getProfile = async uid => (await db.ref('users/' + uid).once('value')).val() || { name: 'Unknown', emoji: '❔' };
+// textContent only, so names and messages can't inject HTML
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function item(emoji, name, sub, actions = []) {
+  const row = el('div', 'list-item'), d = el('div', 'details'), a = el('div', 'actions');
+  d.append(el('b', '', name), el('small', '', sub));
+  actions.forEach(x => a.append(x));
+  row.append(el('span', 'emoji', emoji), d, a);
+  return row;
+}
+function button(text, fn, cls = 'btn') {
+  const b = el('button', cls, text);
+  b.onclick = e => { e.stopPropagation(); fn(); };
+  return b;
+}
+const badge = (tab, n) => $(tab).querySelector('.badge').textContent = n || '';
+
+/* ===== Auth ===== */
+auth.onAuthStateChanged(user => {
+  if (call) endCall();
+  subs.forEach(off => off()); subs = [];
+  closeChat();
+  currentUser = user; me = null; started = false;
+  contacts = {}; requests = {}; unread = {}; logs = {}; groups = {};
+  stopCam(); showModal(); showView(user ? '' : 'auth-view');
+  if (!user) return;
+  listen(db.ref('users/' + user.uid), 'value', snap => {
+    me = snap.val();
+    if (!me || !me.username) return showModal('profile-setup-modal');
+    if (!started) { started = true; showModal(); showView('main-view'); showPanel('home-content'); initApp(); }
+    render();
+  });
+});
+const userKey = v => v.trim().replace(/^@/, '').toLowerCase();
+const phoneKey = v => v.replace(/\D/g, '').slice(-10);
+async function saveProfile(name, username, phone, emoji) {
+  const uid = currentUser.uid, u = userKey(username);
+  if (!name || !/^[a-z0-9_.]{3,20}$/.test(u)) throw new Error('Naam aur sahi username daalo.');
+  const r = await db.ref('usernames/' + u.replace(/\./g, ',')).transaction(v => v && v.uid !== uid ? undefined : { uid, email: currentUser.email });
+  if (!r.committed) throw new Error('Ye username le liya gaya hai.');
+  if (phone) await db.ref('phones/' + phoneKey(phone)).set(currentUser.email);
+  await db.ref('users/' + uid).update({ name, username: u, emoji: emoji || '😀' });
+}
+const findUser = async u => (await db.ref('usernames/' + userKey(u).replace(/\./g, ',')).once('value')).val();
+$('login-form').onsubmit = async e => {
+  e.preventDefault();
+  const [id, pass] = e.target.querySelectorAll('input');
+  $('login-error').textContent = '';
+  try {
+    let email = id.value.trim();
+    if (/^\+?[\d\s-]{10,}$/.test(email)) email = (await db.ref('phones/' + phoneKey(email)).once('value')).val();
+    else if (!/.@.+\./.test(email)) email = (await findUser(email) || {}).email;
+    if (!email) throw new Error('Account nahi mila.');
+    await auth.signInWithEmailAndPassword(email, pass.value);
+    e.target.reset();
+  } catch (err) { $('login-error').textContent = err.message; }
+};
+$('signup-form').onsubmit = async e => {
+  e.preventDefault();
+  const [name, user, phone, email, pass] = [...e.target.querySelectorAll('input')].map(i => i.value.trim());
+  $('signup-error').textContent = '';
+  try {
+    if (await findUser(user)) throw new Error('Ye username le liya gaya hai.');
+    await auth.createUserWithEmailAndPassword(email, pass);
+    await saveProfile(name, user, phone);
+    e.target.reset();
+  } catch (err) { $('signup-error').textContent = err.message; if (auth.currentUser) alert(err.message); }
+};
+$('show-signup').onclick = $('show-login').onclick = () => {
+  $('login-form').classList.toggle('hidden'); $('signup-form').classList.toggle('hidden');
+};
+$('logout-btn').onclick = async () => { if (call) await endCall(); auth.signOut(); };
+
+/* ===== Profile ===== */
+$('setup-save').onclick = () => saveProfile($('setup-name').value.trim(), $('setup-user').value, '', $('setup-emoji').value).catch(fail);
+function avatar(p) {
+  if (!p.photo) return el('span', 'av', p.emoji || '👥');
+  const i = el('img', 'av'); i.src = p.photo; i.alt = ''; return i;
+}
+function shrink(src, w, h, max, filter = 'none') {
+  const k = Math.min(1, max / Math.max(w, h)), c = el('canvas');
+  c.width = w * k; c.height = h * k;
+  const x = c.getContext('2d'); x.filter = filter; x.drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+const mine = () => db.ref('users/' + currentUser.uid);
+$('menu-btn').onclick = () => {
+  $('my-id').textContent = '@' + me.username;
+  $('my-av').replaceChildren(avatar(me));
+  $('edit-name').value = me.name; $('edit-emoji').value = me.emoji; $('private').checked = !!me.private;
+  renderBlocked(); showModal('profile-view-modal');
+};
+$('edit-save').onclick = () => {
+  const name = $('edit-name').value.trim();
+  if (name) mine().update({ name, emoji: $('edit-emoji').value || '😀', private: $('private').checked }).then(() => showModal()).catch(fail);
+};
+$('photo').onchange = e => {
+  const img = new Image();
+  img.onload = () => mine().update({ photo: shrink(img, img.width, img.height, 200) }).then(() => $('my-av').replaceChildren(avatar(me))).catch(fail);
+  if (e.target.files[0]) img.src = URL.createObjectURL(e.target.files[0]);
+};
+$('pw-save').onclick = async () => {
+  try {
+    await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, $('old-pw').value));
+    await currentUser.updatePassword($('new-pw').value);
+    $('old-pw').value = $('new-pw').value = ''; alert('Password badal gaya.');
+  } catch (e) { fail(e); }
+};
+all('[data-close]').forEach(b => b.onclick = () => showModal());
+
+/* ===== Blocking ===== */
+function block(uid) {
+  db.ref(`users/${currentUser.uid}/blocked/${uid}`).set(true).catch(fail);
+  db.ref(`requests/${currentUser.uid}/${uid}`).remove();
+  closeChat(); showView('main-view');
+}
+async function renderBlocked() {
+  const ids = Object.keys(me.blocked || {});
+  const rows = await Promise.all(ids.map(async uid => {
+    const p = await getProfile(uid);
+    return item(p.emoji, p.name, 'Blocked', [button('Unblock', () =>
+      db.ref(`users/${currentUser.uid}/blocked/${uid}`).remove().catch(fail))]);
+  }));
+  $('blocked-list').replaceChildren(...(rows.length ? rows : [el('p', 'empty', 'No blocked users')]));
+}
+
+/* ===== Friends and contacts ===== */
+$('add-friend-btn').onclick = () => { $('friend-id').value = $('friend-msg').textContent = ''; $('found').replaceChildren(); showModal('add-friend-modal'); };
+$('friend-send').onclick = async () => {
+  const msg = t => $('friend-msg').textContent = t;
+  msg(''); $('found').replaceChildren();
+  try {
+    const hit = await findUser($('friend-id').value);
+    if (!hit || hit.uid === currentUser.uid || isBlocked(hit.uid)) return msg('Koi user nahi mila.');
+    const uid = hit.uid, p = await getProfile(uid);
+    if ((p.blocked || {})[currentUser.uid]) return msg('Koi user nahi mila.');
+    const label = contacts[uid] ? 'Chat' : p.private ? 'Request bhejo' : 'Message';
+    const row = item(p.emoji, p.name, `@${p.username}, ${p.private ? 'private' : 'public'}`, [button(label, async () => {
+      try {
+        if (p.private && !contacts[uid]) {
+          await db.ref(`requests/${uid}/${currentUser.uid}`).set({ name: me.name, emoji: me.emoji, ts: Date.now() });
+          return msg('Request bhej di.');
+        }
+        await db.ref().update({ [`contacts/${currentUser.uid}/${uid}`]: true, [`contacts/${uid}/${currentUser.uid}`]: true });
+        showModal(); openChat({ uid, ...p });
+      } catch (e) { msg(e.message); }
+    })]);
+    row.querySelector('.emoji').replaceWith(avatar(p));
+    $('found').append(row);
+  } catch (e) { msg(e.message); }
+};
+$('new-group').onclick = () => {
+  const name = (prompt('Group ka naam?') || '').trim();
+  if (!name) return;
+  const gid = db.ref('groups').push().key, uid = currentUser.uid;
+  db.ref().update({ [`groups/${gid}`]: { name, members: { [uid]: true }, admins: { [uid]: true } }, [`userGroups/${uid}/${gid}`]: true })
+    .then(() => showModal()).catch(fail);
+};
+const getGroup = async gid => (await db.ref('groups/' + gid).once('value')).val();
+async function groupInfo() {
+  const gid = currentChatPartner.uid, g = await getGroup(gid), uid = currentUser.uid;
+  if (!g) return;
+  const admin = !!(g.admins || {})[uid], box = $('view-modal').firstElementChild;
+  const change = u => db.ref().update(u).then(groupInfo).catch(fail);
+  const drop = id => ({ [`groups/${gid}/members/${id}`]: null, [`groups/${gid}/admins/${id}`]: null, [`userGroups/${id}/${gid}`]: null });
+  const rows = await Promise.all(Object.keys(g.members || {}).map(async id => {
+    const p = await getProfile(id), isAdmin = !!(g.admins || {})[id];
+    return item(p.emoji, p.name, isAdmin ? 'Admin' : 'Member', admin && id !== uid ? [
+      button(isAdmin ? 'Admin hatao' : 'Admin banao', () => change({ [`groups/${gid}/admins/${id}`]: isAdmin ? null : true })),
+      button('Nikalo', () => change(drop(id)), 'btn alt')] : []);
+  }));
+  const add = button('Member jodo', async () => {
+    const hit = await findUser(prompt('Username?') || '-');
+    if (!hit || !contacts[hit.uid]) return alert('Sirf apne friends ko jod sakte ho.');
+    change({ [`groups/${gid}/members/${hit.uid}`]: true, [`userGroups/${hit.uid}/${gid}`]: true });
+  });
+  const leave = button('Group chhodo', () => {
+    const u = drop(uid), next = Object.keys(g.members).find(i => i !== uid);
+    if (next && !Object.keys(g.admins || {}).some(i => i !== uid)) u[`groups/${gid}/admins/${next}`] = true;
+    db.ref().update(u).then(() => { showModal(); closeChat(); showView('main-view'); }).catch(fail);
+  }, 'btn alt');
+  box.replaceChildren(el('h2', '', g.name), ...rows, ...(admin ? [add] : []), leave, button('Close', () => showModal(), 'btn alt'));
+  showModal('view-modal');
+}
+function answerRequest(uid, accept) {
+  const u = { [`requests/${currentUser.uid}/${uid}`]: null };
+  if (accept && !isBlocked(uid)) {
+    u[`contacts/${currentUser.uid}/${uid}`] = true;
+    u[`contacts/${uid}/${currentUser.uid}`] = true;
+  }
+  db.ref().update(u).catch(fail);
+}
+
+/* ===== Rendering ===== */
+async function render() {
+  const run = ++renderRun;
+  const people = await Promise.all(Object.keys(contacts).filter(u => !isBlocked(u))
+    .map(async uid => ({ uid, ...await getProfile(uid) })));
+  for (const gid of Object.keys(groups)) {
+    const g = await getGroup(gid);
+    if (g) people.push({ uid: gid, group: true, name: g.name, emoji: '👥' });
+  }
+  const stories = [];
+  for (const p of [{ uid: currentUser.uid, ...me }, ...people.filter(p => !p.group)]) {
+    const all = (await db.ref('stories/' + p.uid).once('value')).val() || {};
+    for (const [key, st] of Object.entries(all)) {
+      if (Date.now() - st.ts < DAY) stories.push({ p, key, st });
+      else if (p.uid === currentUser.uid) db.ref(`stories/${p.uid}/${key}`).remove();
+    }
+  }
+  if (run !== renderRun || !currentUser) return;
+  const fill = (id, rows, empty) => $(id).replaceChildren(...(rows.length ? rows : [el('p', 'empty', empty)]));
+
+  fill('home-content', people.map(p => {
+    const n = unread[p.uid];
+    const row = item(p.emoji, p.name, n ? `${n} unread` : 'Tap to chat');
+    row.querySelector('.emoji').replaceWith(avatar(p));
+    row.onclick = () => openChat(p);
+    return row;
+  }), 'No chats yet. Add a friend by their ID.');
+  badge('nav-home', people.reduce((n, p) => n + (unread[p.uid] || 0), 0));
+
+  const reqs = Object.entries(requests).filter(([u]) => !isBlocked(u));
+  fill('notifications-content', reqs.map(([uid, r]) => item(r.emoji, r.name, 'Friend request', [
+    button('Accept', () => answerRequest(uid, true)),
+    button('Reject', () => answerRequest(uid, false), 'btn alt'),
+    button('Block', () => block(uid), 'btn alt')
+  ])), 'No new updates');
+  badge('nav-notifications', reqs.length);
+  $('notifications-content').prepend(...stories.map(x => {
+    const own = x.p.uid === currentUser.uid;
+    const row = item(x.p.emoji, own ? 'Meri story' : x.p.name, new Date(x.st.ts).toLocaleTimeString());
+    row.querySelector('.emoji').replaceWith(avatar(x.p));
+    row.onclick = () => {
+      const path = `stories/${x.p.uid}/${x.key}`;
+      if (!own) db.ref(`${path}/viewers/${currentUser.uid}`).set(me.name);
+      viewImage(x.st.img, own ? 'Dekha: ' + (Object.values(x.st.viewers || {}).join(', ') || 'abhi kisi ne nahi') : '',
+        own ? button('Story delete karo', () => db.ref(path).remove().then(() => { showModal(); render(); })) : null);
+    };
+    return row;
+  }));
+
+  const history = Object.values(logs).reverse();
+  fill('calls-content', history.map(l => item(l.emoji, l.name,
+    `${l.missed ? 'Missed' : l.dir} ${l.video ? 'video' : 'voice'} call, ${new Date(l.ts).toLocaleString()}`)), 'No calls yet');
+  badge('nav-calls', history.filter(l => l.missed && !l.seen).length);
+  if (!$('profile-view-modal').classList.contains('hidden')) renderBlocked();
+}
+function initApp() {
+  const uid = currentUser.uid;
+  const watch = (path, set) => listen(db.ref(`${path}/${uid}`), 'value', s => { set(s.val() || {}); render(); });
+  watch('contacts', v => contacts = v);
+  watch('requests', v => requests = v);
+  watch('unreadCounts', v => unread = v);
+  watch('callLogs', v => logs = v);
+  watch('userGroups', v => groups = v);
+  listen(db.ref('calls/' + uid), 'value', onIncoming);
+}
+all('.nav-tab').forEach(t => t.onclick = () => {
+  showPanel(t.dataset.panel); render();
+  if (t.id === 'nav-calls') Object.entries(logs).filter(([, l]) => l.missed && !l.seen)
+    .forEach(([k]) => db.ref(`callLogs/${currentUser.uid}/${k}/seen`).set(true));
+});
+
+/* ===== Messaging ===== */
+const chatKey = p => p.group ? p.uid : chatId(p.uid);
+function viewImage(src, note = '', extra) {
+  const img = el('img', 'shot'); img.src = src; img.alt = 'Snap';
+  $('view-modal').firstElementChild.replaceChildren(img, el('p', '', note), ...(extra ? [extra] : []), button('Close', () => showModal()));
+  showModal('view-modal');
+}
+let seenOnce = [];
+function openChat(p) {
+  closeChat();
+  currentChatPartner = p;
+  $('chat-title').textContent = `${p.emoji || '👤'} ${p.name}`;
+  ['voice-call-btn', 'video-call-btn'].forEach(id => $(id).classList.toggle('hidden', !!p.group));
+  showView('chat-view');
+  const q = db.ref('messages/' + chatKey(p)).limitToLast(50), uid = currentUser.uid, rows = {};
+  const added = listen(q, 'child_added', s => {
+    const m = s.val(), box = $('chat-messages'), own = m.from === uid;
+    if (m.mode === 'day' && Date.now() - m.ts > DAY) return s.ref.remove();
+    if (isBlocked(m.from) || (m.seen || {})[uid]) return;
+    const row = rows[s.key] = el('div', 'message-bubble ' + (own ? 'message-sent' : 'message-received'));
+    const done = () => p.group ? s.ref.child('seen/' + uid).set(true) : s.ref.remove();
+    if (p.group && !own) getProfile(m.from).then(u => row.prepend(el('small', '', u.name + '\n')));
+    if (m.img) row.append(button(own ? '📸 Snap bheji' : '📸 Snap dekho (ek baar)', () => {
+      if (own) return viewImage(m.img);
+      viewImage(m.img); row.remove(); done();
+    }));
+    else {
+      row.append(el('span', '', m.text));
+      if (m.mode === 'once' && !own) seenOnce.push(done);
+    }
+    box.append(row); box.scrollTop = box.scrollHeight;
+    db.ref(`unreadCounts/${uid}/${p.uid}`).remove();
+  });
+  const removed = listen(q, 'child_removed', s => rows[s.key] && rows[s.key].remove());
+  chatOff = () => { added(); removed(); };
+}
+function closeChat() {
+  if (chatOff) chatOff();
+  seenOnce.forEach(f => f()); seenOnce = [];
+  chatOff = null; currentChatPartner = null;
+  $('chat-messages').replaceChildren();
+}
+async function send(data) {
+  const p = currentChatPartner;
+  if (!p) return;
+  try {
+    const g = p.group && await getGroup(p.uid);
+    if (p.group && !(g && g.members[currentUser.uid])) throw new Error('Aap is group mein nahi ho.');
+    if (!p.group && ((await getProfile(p.uid)).blocked || {})[currentUser.uid]) throw new Error('Message nahi bhej sakte.');
+    await db.ref('messages/' + chatKey(p)).push({ from: currentUser.uid, mode: $('chat-mode').value, ts: Date.now(), ...data });
+    const to = g ? Object.keys(g.members).filter(i => i !== currentUser.uid) : [p.uid];
+    to.forEach(i => db.ref(`unreadCounts/${i}/${g ? p.uid : currentUser.uid}`).transaction(n => (n || 0) + 1));
+  } catch (e) { fail(e); }
+}
+function sendMessage() {
+  const text = $('chat-input').value.trim();
+  if (!text) return;
+  $('chat-input').value = ''; send({ text });
+}
+/* ===== Snap camera and stories ===== */
+const FILTERS = { Normal: 'none', 'B&W': 'grayscale(1)', Noir: 'grayscale(1) contrast(1.6)', Sepia: 'sepia(1)', Warm: 'sepia(.35) saturate(1.5)', Cool: 'hue-rotate(20deg) saturate(1.2)', Vintage: 'sepia(.5) contrast(.85) brightness(1.1)', Vivid: 'saturate(2)', Drama: 'contrast(1.7) brightness(.85)', Bright: 'brightness(1.35)', Dark: 'brightness(.65)', Fade: 'contrast(.7) brightness(1.15)', Dreamy: 'blur(1.5px) brightness(1.15) saturate(1.3)', Invert: 'invert(1)', Neon: 'saturate(3) hue-rotate(90deg)', Purple: 'sepia(1) hue-rotate(220deg) saturate(2)', Ocean: 'sepia(1) hue-rotate(160deg) saturate(2)', Rose: 'sepia(1) hue-rotate(300deg) saturate(2)', Emerald: 'sepia(1) hue-rotate(80deg) saturate(1.8)', Golden: 'sepia(.7) saturate(2.2) brightness(1.05)' };
+let camStream = null, facing = 'user', filter = 'none', raw = null, camRun = 0;
+function stopCam() { camRun++; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+async function openCam() {
+  stopCam(); raw = null; showModal('camera-modal');
+  const run = camRun;
+  $('cam').classList.remove('hidden'); $('preview').classList.add('hidden');
+  ['snap-send', 'snap-story', 'snap-save'].forEach(i => $(i).classList.add('hidden'));
+  $('snap-take').textContent = 'Photo lo';
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
+    if (run !== camRun) return st.getTracks().forEach(t => t.stop());
+    $('cam').srcObject = camStream = st;
+  } catch (e) { fail(e); }
+}
+const baked = () => shrink(raw, raw.width, raw.height, 720, filter);
+$('filters').append(...Object.entries(FILTERS).map(([n, f]) => button(n, () => { filter = f; $('cam').style.filter = $('preview').style.filter = f; })));
+$('snap-take').onclick = () => {
+  if (raw) return openCam();
+  const v = $('cam');
+  if (!v.videoWidth) return;
+  raw = el('canvas'); raw.width = v.videoWidth; raw.height = v.videoHeight;
+  raw.getContext('2d').drawImage(v, 0, 0);
+  $('preview').src = raw.toDataURL('image/jpeg', .8); stopCam();
+  v.classList.add('hidden'); $('preview').classList.remove('hidden');
+  $('snap-take').textContent = 'Dobara lo';
+  ['snap-story', 'snap-save', ...(currentChatPartner ? ['snap-send'] : [])].forEach(i => $(i).classList.remove('hidden'));
+};
+const closeCam = () => { stopCam(); showModal(); };
+$('snap-send').onclick = () => { send({ img: baked(), mode: 'once' }); closeCam(); };
+$('snap-story').onclick = () => { db.ref('stories/' + currentUser.uid).push({ img: baked(), ts: Date.now() }).then(render).catch(fail); closeCam(); };
+$('snap-save').onclick = () => { const a = el('a'); a.href = baked(); a.download = `pvtlife-${Date.now()}.jpg`; a.click(); };
+$('snap-btn').onclick = $('story-btn').onclick = openCam;
+$('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; openCam(); };
+$('cam-close').onclick = closeCam;
+$('chat-send-btn').onclick = sendMessage;
+$('chat-input').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) sendMessage(); };
+$('chat-back-btn').onclick = () => { closeChat(); showView('main-view'); };
+$('chat-more-btn').onclick = () => {
+  const p = currentChatPartner;
+  if (p.group) return groupInfo();
+  if (confirm(`Block ${p.name}?`)) block(p.uid);
+};
+
+/* ===== WebRTC ===== */
+function showCall(c) {
+  showView('');
+  const id = c.video ? 'video-call-view' : 'voice-call-view';
+  $(id).classList.remove('hidden');
+  $(id).querySelector('.caller-info').textContent = `${c.peer.emoji} ${c.peer.name}`;
+}
+// Returns false if the call ended while we waited for permission
+async function setupPeer(c, side) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: c.video });
+  if (call !== c) { stream.getTracks().forEach(t => t.stop()); return false; }
+  localStream = stream;
+  $('local-video').srcObject = c.video ? stream : null;
+  peerConnection = new RTCPeerConnection(rtcConfig);
+  stream.getTracks().forEach(t => peerConnection.addTrack(t, stream));
+  peerConnection.ontrack = e => $(c.video ? 'remote-video' : 'remote-audio').srcObject = e.streams[0];
+  peerConnection.onicecandidate = e => {
+    if (e.candidate && call === c) db.ref(`iceCandidates/${c.id}/${side}`).push(e.candidate.toJSON());
+  };
+  peerConnection.onconnectionstatechange = () => {
+    if (call === c && peerConnection.connectionState === 'failed') endCall();
+  };
+  return true;
+}
+function listenIce(c, side) {
+  const pc = peerConnection;
+  c.offs.push(listen(db.ref(`iceCandidates/${c.id}/${side}`), 'child_added',
+    s => pc.addIceCandidate(s.val()).catch(console.warn)));
+}
+async function startCall(video) {
+  if (call || !currentChatPartner) return;
+  const peer = currentChatPartner;
+  const c = call = { id: db.ref('calls').push().key, calleeUid: peer.uid, peer, video, dir: 'Outgoing', offs: [] };
+  try {
+    showCall(c);
+    if (!await setupPeer(c, 'caller')) return;
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    if (call !== c) return;
+    const ref = db.ref('calls/' + peer.uid);
+    const result = await ref.transaction(v => v ? undefined :
+      { id: c.id, from: currentUser.uid, video, offer: { type: offer.type, sdp: offer.sdp } });
+    if (!result.committed) { alert(`${peer.name} is on another call.`); return endCall(); }
+    if (call !== c) return ref.remove();
+    ref.onDisconnect().remove();
+    c.offs.push(listen(ref, 'value', async s => {
+      const v = s.val();
+      if (call !== c) return;
+      if (!v || v.id !== c.id) return endCall();
+      if (v.answer && !c.answered) {
+        c.answered = true;
+        await peerConnection.setRemoteDescription(v.answer);
+        if (call === c) listenIce(c, 'callee');
+      }
+    }));
+  } catch (e) { fail(e); endCall(); }
+}
+async function onIncoming(snap) {
+  const v = snap.val();
+  if (call && call.calleeUid === currentUser.uid && (!v || v.id !== call.id)) return endCall();
+  if (!v || (call && call.id === v.id)) return;
+  if (call || isBlocked(v.from)) return snap.ref.remove();
+  const c = call = { id: v.id, calleeUid: currentUser.uid, video: v.video, offer: v.offer,
+    dir: 'Incoming', offs: [], peer: { name: 'Unknown', emoji: '❔' } };
+  c.peer = await getProfile(v.from);
+  if (call !== c) return;
+  $('incoming-text').textContent = `${c.peer.emoji} ${c.peer.name} is ${v.video ? 'video' : 'voice'} calling`;
+  showModal('incoming-call-modal');
+  $('ringtone').play().catch(() => {});
+}
+$('accept-call').onclick = async () => {
+  const c = call;
+  if (!c || c.accepting) return;
+  c.accepting = true;
+  $('ringtone').pause(); showModal(); showCall(c);
+  try {
+    if (!await setupPeer(c, 'callee')) return;
+    await peerConnection.setRemoteDescription(c.offer);
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    if (call !== c) return;
+    c.answered = true;
+    // transaction so a cancelled call is not recreated
+    await db.ref('calls/' + currentUser.uid).transaction(v =>
+      v && v.id === c.id ? { ...v, answer: { type: answer.type, sdp: answer.sdp } } : v);
+    if (call === c) listenIce(c, 'caller');
+  } catch (e) { fail(e); endCall(); }
+};
+async function endCall() {
+  const c = call;
+  if (!c) return;
+  call = null;
+  c.offs.forEach(off => off());
+  $('ringtone').pause(); $('ringtone').currentTime = 0;
+  if (peerConnection) peerConnection.close();
+  if (localStream) localStream.getTracks().forEach(t => t.stop());
+  peerConnection = localStream = null;
+  ['remote-video', 'local-video', 'remote-audio'].forEach(id => $(id).srcObject = null);
+  all('.call-view').forEach(v => v.classList.add('hidden'));
+  $('incoming-call-modal').classList.add('hidden');
+  showView(currentChatPartner ? 'chat-view' : 'main-view');
+  const uid = currentUser.uid;
+  try {
+    await db.ref('calls/' + c.calleeUid).transaction(v => v && v.id === c.id ? null : v);
+    await db.ref('iceCandidates/' + c.id).remove();
+    await db.ref('callLogs/' + uid).push({ name: c.peer.name, emoji: c.peer.emoji, video: c.video,
+      dir: c.dir, missed: c.dir === 'Incoming' && !c.accepting, ts: Date.now() });
+  } catch (e) { console.warn(e); }
+}
+$('voice-call-btn').onclick = () => startCall(false);
+$('video-call-btn').onclick = () => startCall(true);
+$('reject-call').onclick = endCall;
+all('.call-view .end-btn').forEach(b => b.onclick = endCall);
+
+/* ===== Draggable local video ===== */
+const lv = $('local-video');
+lv.onpointerdown = e => {
+  lv.setPointerCapture(e.pointerId);
+  const dx = e.clientX - lv.offsetLeft, dy = e.clientY - lv.offsetTop, box = lv.parentElement;
+  lv.onpointermove = m => {
+    lv.style.right = 'auto';
+    lv.style.left = Math.max(0, Math.min(box.clientWidth - lv.offsetWidth, m.clientX - dx)) + 'px';
+    lv.style.top = Math.max(0, Math.min(box.clientHeight - lv.offsetHeight, m.clientY - dy)) + 'px';
+  };
+  lv.onpointerup = lv.onpointercancel = () => lv.onpointermove = null;
+};
+</script>
+</body>
+</html>
