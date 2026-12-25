@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PVT Life</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -69,6 +69,91 @@ input,select,textarea{background:#1d182e;color:var(--wa-text-primary);font:inher
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-size:28px}
 .shot{width:100%;max-height:55vh;object-fit:contain}.strip{display:flex;gap:6px;overflow-x:auto;flex:none}.strip .btn{white-space:nowrap}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--wa-app-bg:#0c0b12;--wa-header-bg:#0c0b12;--wa-text-primary:#f4f2fa;--wa-text-secondary:#8f8aa3;--wa-border-color:#24212f;--wa-accent-blue:#a78bfa;--wa-active-tab-indicator:transparent;--wa-link-color:#c4b5fd;--grad:linear-gradient(135deg,#8b5cf6,#ec4899)}
+body{font-family:Manrope,Roboto,sans-serif;background:#050408;-webkit-tap-highlight-color:transparent}
+#app-container{height:100dvh;background:var(--wa-app-bg)}
+@media(max-width:500px){#app-container{border-radius:0;max-height:none}}
+input,select{font-size:16px;background:#17151f;border:1px solid var(--wa-border-color);color:#f4f2fa}
+input{padding:15px 16px;border-radius:14px}
+input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf633}
+.btn,.accept-btn,.end-btn{border-radius:14px;padding:13px 18px;font-weight:700}
+.btn{background:var(--grad)}.btn.alt{background:#1f1c2a;color:#e9e6f5}
+button:active{transform:scale(.97)}
+#auth-view,#main-content,#main-view .main-header,.chat-header{background:var(--wa-app-bg)}
+#auth-view{justify-content:safe center;overflow-y:auto;padding:32px 26px;background:radial-gradient(120% 55% at 50% 0,#3b1d6e 0,#0c0b12 70%)}
+#auth-view::before{content:"P";align-self:center;flex:none;display:grid;place-items:center;width:76px;height:76px;margin-bottom:16px;border-radius:24px;background:var(--grad);font-size:40px;font-weight:800;box-shadow:0 12px 36px #8b5cf666}
+#auth-view h1{color:#fff;font-size:34px;font-weight:800;margin:0}
+#auth-view h1::after{content:"Apne logon ke saath, apni private duniya";display:block;margin:6px 0 28px;font-size:14px;font-weight:500;color:var(--wa-text-secondary)}
+a{font-weight:700}
+.header-top{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;gap:8px}
+.header-top h1{font-size:26px;font-weight:800}
+.header-top .icon-btn,.chat-header .icon-btn{background:#1a1824}
+.header-nav{order:3;background:#121019;border-top:1px solid var(--wa-border-color);padding:6px 8px env(safe-area-inset-bottom)}
+.nav-tab{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;padding:8px;border:0;font-size:12px;color:var(--wa-text-secondary)}
+.nav-tab.active{color:#c4b5fd}
+.nav-tab .badge:not(:empty){position:absolute;top:2px;left:56%;background:#ec4899}
+.list-item{margin:8px 12px;padding:12px 14px;border:1px solid var(--wa-border-color);border-radius:18px;background:#14121c;cursor:pointer;flex-wrap:wrap}
+.list-item .emoji,.av{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#252136;font-size:26px}
+.details b{font-size:16px}.details small{font-size:13px;margin-top:2px}
+.empty{margin:18vh 24px 0;padding:0;line-height:1.6}
+.empty::before{content:"💬";display:block;font-size:44px;margin-bottom:10px}
+.chat-header{padding:calc(8px + env(safe-area-inset-top)) 10px 8px;gap:6px;border-bottom:1px solid var(--wa-border-color)}
+#chat-mode{align-self:center;margin:8px;padding:6px 14px;border-radius:20px;font-size:13px}
+#chat-messages{background:var(--wa-app-bg);gap:8px}
+.message-bubble{padding:10px 14px;border-radius:20px;box-shadow:none;line-height:1.45}
+.message-sent{background:var(--grad);color:#fff;border-radius:20px 20px 6px 20px}
+.message-received{background:#1d1a27;border-radius:20px 20px 20px 6px}
+#chat-input-container{align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#chat-input{border-radius:26px;padding:12px 18px}
+#chat-send-btn,#snap-btn{background:var(--grad)}
+.modal{align-items:flex-end;padding:0;background:#000b}
+.modal-content{max-height:92%;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#13111a;border-top:1px solid var(--wa-border-color)}
+.modal-content>*{flex-shrink:0}
+.modal-content::before{content:"";align-self:center;width:44px;height:5px;border-radius:3px;background:#3a3649}
+#profile-view-modal .av{width:96px;height:96px;font-size:48px;margin:auto;border:3px solid #8b5cf6}
+#camera-modal .modal-content{height:100%;max-height:100%;border-radius:0;background:#000}
+.shot{border-radius:22px}
+.strip .btn{background:#1f1c2a;padding:9px 16px;border-radius:30px;font-size:13px}
+#chat-status{min-height:18px;text-align:center;font-size:12px;color:#c4b5fd}
+#chat-search{margin:10px 12px 2px;width:calc(100% - 24px)}
+.message-bubble img{display:block;max-width:220px;border-radius:12px}.message-bubble audio{width:220px;max-width:100%}
+.meta{display:block;text-align:right;font-size:10px;opacity:.7}.meta.read{color:#7dd3fc;opacity:1}
+.rx:not(:empty){display:block;font-size:16px}#mic-btn.rec{background:#e11d48}
+/* black + green theme */
+:root{--wa-app-bg:#0b0b0b;--wa-header-bg:#0b0b0b;--wa-border-color:#2c2d2d;--wa-accent-blue:#21c063;--wa-link-color:#21c063;--wa-text-secondary:#9a9c9c;--grad:#21c063}
+body{font-family:-apple-system,BlinkMacSystemFont,Manrope,sans-serif;background:#000}
+input,select{background:#242626;border-color:transparent}
+input:focus{border-color:#21c063;box-shadow:none}
+.btn{color:#04150c}.btn.alt{background:#242626;color:#fff}
+#auth-view{background:#0b0b0b}#auth-view::before{color:#04150c;box-shadow:none}
+.header-top h1{font-size:32px}
+.header-top .icon-btn,.chat-header .icon-btn{background:#1d1f1f;border:1px solid #333}
+#chat-search{border-radius:30px;padding:11px 18px}
+#home-content .list-item{margin:0;border:0;border-radius:0;background:none;border-bottom:1px solid #1f2020}
+.list-item{background:#171919;border-color:transparent}
+.header-nav{margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:5px;border:1px solid #333;border-radius:40px;background:#1a1c1c}
+.nav-tab,.you-tab{border-radius:32px}
+.you-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;font-size:12px;font-weight:700;color:#fff}
+.nav-tab,.nav-tab.active{color:#fff;opacity:1}.nav-tab.active{background:#383a3a}
+.nav-tab .badge:not(:empty){background:#21c063;color:#000;font-weight:800}
+.you-tab .av{width:24px;height:24px;font-size:15px}
+.message-sent{background:#144d37}
+.modal-content{background:#171919}
+#profile-view-modal .modal-content{height:100%;max-height:100%;border:0;border-radius:0;background:#0b0b0b;padding-top:calc(14px + env(safe-area-inset-top))}
+#profile-view-modal .modal-content::before{display:none}
+#profile-view-modal .av{border:0;width:150px;height:150px}
+#profile-view-modal [data-close]{align-self:flex-start;border-radius:30px}
+#my-note:not(:empty){align-self:center;padding:10px 18px;border-radius:24px;background:#242626}
+#my-name{font-size:28px}#my-id{color:var(--wa-text-secondary);font-weight:500}
+.group{background:#171919;border-radius:22px;text-align:left}
+.group details+details{border-top:1px solid #2c2d2d}
+.group summary{padding:17px 18px;font-weight:700;cursor:pointer;list-style:none}
+.group summary::-webkit-details-marker{display:none}
+.group summary::after{content:"›";float:right;color:#777;font-size:20px;line-height:18px}
+.group details>div{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+</style>
 </head>
 <body>
 <div id="app-container">
@@ -109,6 +194,7 @@ input,select,textarea{background:#1d182e;color:var(--wa-text-primary);font:inher
     </nav>
   </header>
   <main id="main-content">
+    <input id="chat-search" placeholder="🔍 Search chats">
     <div id="home-content" class="content-panel"></div>
     <div id="notifications-content" class="content-panel hidden"></div>
     <div id="calls-content" class="content-panel hidden"></div>
@@ -124,10 +210,13 @@ input,select,textarea{background:#1d182e;color:var(--wa-text-primary);font:inher
     <button class="icon-btn" id="chat-more-btn" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
   </header>
   <select id="chat-mode" aria-label="Chat mode"><option value="keep">Permanent chat</option><option value="day">24 ghante mein delete</option><option value="once">Ek baar dekho</option></select>
+  <div id="chat-status"></div>
   <div id="chat-messages"></div>
   <div id="chat-input-container">
     <button class="icon-btn" id="snap-btn" aria-label="Snap">📷</button>
+    <button class="icon-btn" id="gallery-btn" aria-label="Photo">🖼️</button><input type="file" id="gallery" accept="image/*" class="hidden">
     <input id="chat-input" placeholder="Message" autocomplete="off">
+    <button class="icon-btn" id="mic-btn" aria-label="Voice message">🎤</button>
     <button class="icon-btn" id="chat-send-btn" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
   </div>
 </section>
@@ -158,19 +247,27 @@ input,select,textarea{background:#1d182e;color:var(--wa-text-primary);font:inher
   <button class="btn alt" data-close>Close</button>
 </div></div>
 <div id="profile-view-modal" class="modal hidden"><div class="modal-content">
-  <h2>Profile</h2>
-  <div id="my-av"></div><p><b id="my-id"></b></p>
-  <label>Profile photo<input type="file" id="photo" accept="image/*"></label>
-  <label><input type="checkbox" id="private" style="width:auto"> Private profile</label>
-  <input id="edit-name" maxlength="30" aria-label="Name">
-  <input id="edit-emoji" maxlength="4" aria-label="Emoji">
-  <button class="btn" id="edit-save">Save changes</button>
-  <input type="password" id="old-pw" placeholder="Purana password"><input type="password" id="new-pw" placeholder="Naya password (6+)">
-  <button class="btn" id="pw-save">Password badlo</button>
-  <h3>Blocked users</h3>
-  <div id="blocked-list"></div>
+  <button class="btn alt" data-close>‹ Wapas</button>
+  <div id="my-note"></div><div id="my-av"></div>
+  <h2 id="my-name"></h2><p id="my-id"></p>
+  <div class="group">
+    <details><summary>✏️ Edit profile</summary><div>
+      <input id="edit-name" maxlength="30" aria-label="Name">
+      <input id="edit-note" maxlength="40" placeholder="Note likho, jaise राधे राधे">
+      <input id="edit-emoji" maxlength="4" aria-label="Emoji">
+      <label>Profile photo<input type="file" id="photo" accept="image/*"></label>
+      <label><input type="checkbox" id="private" style="width:auto"> Private profile</label>
+      <button class="btn" id="edit-save">Save changes</button>
+    </div></details>
+  </div>
+  <div class="group">
+    <details><summary>🔑 Password</summary><div>
+      <input type="password" id="old-pw" placeholder="Purana password"><input type="password" id="new-pw" placeholder="Naya password (6+)">
+      <button class="btn" id="pw-save">Password badlo</button>
+    </div></details>
+    <details><summary>🔒 Blocked users</summary><div id="blocked-list"></div></details>
+  </div>
   <button class="btn alt" id="logout-btn">Log out</button>
-  <button class="btn alt" data-close>Close</button>
 </div></div>
 <div id="camera-modal" class="modal hidden"><div class="modal-content">
   <video id="cam" class="shot" autoplay playsinline muted></video><img id="preview" class="shot hidden" alt="Snap">
@@ -193,6 +290,23 @@ input,select,textarea{background:#1d182e;color:var(--wa-text-primary);font:inher
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script>
 if (!window.firebase || !firebase.auth || !firebase.database) document.body.textContent = 'Firebase load nahi hua. Is file ko hosting link se Safari ya Chrome mein kholo aur internet check karo.';
+</script>
+<script>
+(() => {
+  const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  const cam = svg('M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 14.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10z');
+  ['story-btn', 'snap-btn'].forEach(i => document.getElementById(i).innerHTML = cam);
+  const tabs = {
+    'nav-home': svg('M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7l-5 4V5a2 2 0 0 1 2-2z'),
+    'nav-notifications': svg('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-13a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'),
+    'nav-calls': svg('M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 1-.2 3.6.6 1 1V20l-1 1C10.6 21 3 13.4 3 4l1-1h3.5l1 1 .6 3.6-.3 1z')
+  };
+  for (const [id, icon] of Object.entries(tabs)) document.getElementById(id).insertAdjacentHTML('afterbegin', icon);
+  const nav = document.querySelector('.header-nav');
+  nav.insertAdjacentHTML('beforeend', '<button class="you-tab" id="nav-you"><span class="av">👤</span>You</button>');
+  document.getElementById('nav-you').onclick = () => document.getElementById('menu-btn').click();
+  document.getElementById('main-view').append(nav);
+})();
 </script>
 <script>
 /* ===== Setup ===== */
@@ -220,6 +334,7 @@ const all = s => document.querySelectorAll(s);
 const showView = id => all('.view').forEach(v => v.classList.toggle('hidden', v.id !== id));
 const showModal = id => all('.modal').forEach(m => m.classList.toggle('hidden', m.id !== id));
 function showPanel(id) {
+  $('chat-search').classList.toggle('hidden', id !== 'home-content');
   all('.content-panel').forEach(p => p.classList.toggle('hidden', p.id !== id));
   all('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.panel === id));
 }
@@ -308,7 +423,7 @@ $('signup-form').onsubmit = async e => {
 $('show-signup').onclick = $('show-login').onclick = () => {
   $('login-form').classList.toggle('hidden'); $('signup-form').classList.toggle('hidden');
 };
-$('logout-btn').onclick = async () => { if (call) await endCall(); auth.signOut(); };
+$('logout-btn').onclick = async () => { if (call) await endCall(); closeChat(); await db.ref('presence/' + currentUser.uid).set(Date.now()).catch(() => {}); auth.signOut(); };
 
 /* ===== Profile ===== */
 $('setup-save').onclick = () => saveProfile($('setup-name').value.trim(), $('setup-user').value, '', $('setup-emoji').value).catch(fail);
@@ -326,12 +441,12 @@ const mine = () => db.ref('users/' + currentUser.uid);
 $('menu-btn').onclick = () => {
   $('my-id').textContent = '@' + me.username;
   $('my-av').replaceChildren(avatar(me));
-  $('edit-name').value = me.name; $('edit-emoji').value = me.emoji; $('private').checked = !!me.private;
+  $('edit-name').value = me.name; $('edit-note').value = me.note || ''; $('my-name').textContent = me.name; $('my-note').textContent = me.note || ''; $('edit-emoji').value = me.emoji; $('private').checked = !!me.private;
   renderBlocked(); showModal('profile-view-modal');
 };
 $('edit-save').onclick = () => {
   const name = $('edit-name').value.trim();
-  if (name) mine().update({ name, emoji: $('edit-emoji').value || '😀', private: $('private').checked }).then(() => showModal()).catch(fail);
+  if (name) mine().update({ name, note: $('edit-note').value.trim(), emoji: $('edit-emoji').value || '😀', private: $('private').checked }).then(() => showModal()).catch(fail);
 };
 $('photo').onchange = e => {
   const img = new Image();
@@ -452,7 +567,7 @@ async function render() {
 
   fill('home-content', people.map(p => {
     const n = unread[p.uid];
-    const row = item(p.emoji, p.name, n ? `${n} unread` : 'Tap to chat');
+    const row = item(p.emoji, p.name, n ? `${n} unread` : p.note || 'Tap to chat');
     row.querySelector('.emoji').replaceWith(avatar(p));
     row.onclick = () => openChat(p);
     return row;
@@ -493,6 +608,10 @@ function initApp() {
   watch('unreadCounts', v => unread = v);
   watch('callLogs', v => logs = v);
   watch('userGroups', v => groups = v);
+  listen(db.ref('.info/connected'), 'value', s => {
+    if (s.val()) db.ref('presence/' + uid).onDisconnect().set(firebase.database.ServerValue.TIMESTAMP)
+      .then(() => db.ref('presence/' + uid).set(true));
+  });
   listen(db.ref('calls/' + uid), 'value', onIncoming);
 }
 all('.nav-tab').forEach(t => t.onclick = () => {
@@ -509,40 +628,127 @@ function viewImage(src, note = '', extra) {
   showModal('view-modal');
 }
 let seenOnce = [];
+function messageMenu(ref, m, text) {
+  const own = m.from === currentUser.uid, box = $('view-modal').firstElementChild;
+  const act = async fn => { showModal(); try { if ((await ref.once('value')).exists()) await fn(); } catch (e) { fail(e); } };
+  const strip = el('div', 'strip');
+  strip.append(...['❤️', '😂', '😮', '😢', '🔥', '👍'].map(x => button(x, () => act(() => ref.child('reactions/' + currentUser.uid).set(x)), 'btn alt')));
+  box.replaceChildren(strip,
+    ...(text ? [button('Copy', () => { navigator.clipboard.writeText(text); showModal(); })] : []),
+    ...(own ? [button('Sabke liye delete', () => act(() => ref.remove()), 'btn alt')] : []),
+    button('Close', () => showModal(), 'btn alt'));
+  showModal('view-modal');
+}
 function openChat(p) {
   closeChat();
   currentChatPartner = p;
   $('chat-title').textContent = `${p.emoji || '👤'} ${p.name}`;
   ['voice-call-btn', 'video-call-btn'].forEach(id => $(id).classList.toggle('hidden', !!p.group));
   showView('chat-view');
-  const q = db.ref('messages/' + chatKey(p)).limitToLast(50), uid = currentUser.uid, rows = {};
-  const added = listen(q, 'child_added', s => {
+  const uid = currentUser.uid, key = chatKey(p), rows = {}, offs = [];
+  const q = db.ref('messages/' + key).limitToLast(50);
+  let peerRead = 0, online = '', typing = '';
+  const status = () => $('chat-status').textContent = typing || online;
+  const ticks = () => Object.values(rows).forEach(r => {
+    if (!r.tick || p.group) return;
+    const read = r.ts <= peerRead;
+    r.tick.textContent = r.time + (read ? ' ✓✓' : ' ✓');
+    r.tick.classList.toggle('read', read);
+  });
+  const react = (row, m) => row.rx.textContent = Object.values(m.reactions || {}).join('');
+  offs.push(listen(db.ref('typing/' + key), 'value', s => {
+    const names = Object.entries(s.val() || {}).filter(([i]) => i !== uid).map(([, n]) => n);
+    typing = names.length ? names.join(', ') + ' typing…' : ''; status();
+  }));
+  if (!p.group) {
+    offs.push(listen(db.ref('presence/' + p.uid), 'value', s => {
+      const v = s.val();
+      online = v === true ? '🟢 Online' : v ? 'Last seen ' + new Date(v).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : ''; status();
+    }));
+    offs.push(listen(db.ref(`reads/${key}/${p.uid}`), 'value', s => { peerRead = s.val() || 0; ticks(); }));
+  }
+  offs.push(listen(q, 'child_added', s => {
     const m = s.val(), box = $('chat-messages'), own = m.from === uid;
+    if (!m.from) return;
     if (m.mode === 'day' && Date.now() - m.ts > DAY) return s.ref.remove();
     if (isBlocked(m.from) || (m.seen || {})[uid]) return;
-    const row = rows[s.key] = el('div', 'message-bubble ' + (own ? 'message-sent' : 'message-received'));
+    const row = el('div', 'message-bubble ' + (own ? 'message-sent' : 'message-received'));
     const done = () => p.group ? s.ref.child('seen/' + uid).set(true) : s.ref.remove();
     if (p.group && !own) getProfile(m.from).then(u => row.prepend(el('small', '', u.name + '\n')));
     if (m.img) row.append(button(own ? '📸 Snap bheji' : '📸 Snap dekho (ek baar)', () => {
-      if (own) return viewImage(m.img);
-      viewImage(m.img); row.remove(); done();
+      viewImage(m.img);
+      if (!own) { row.remove(); done(); }
     }));
     else {
-      row.append(el('span', '', m.text));
+      if (m.photo) { const i = el('img'); i.src = m.photo; i.alt = 'Photo'; row.append(i); }
+      else if (m.audio) { const a = el('audio'); a.controls = true; a.src = m.audio; row.append(a); }
+      else row.append(el('span', '', m.text));
       if (m.mode === 'once' && !own) seenOnce.push(done);
     }
-    box.append(row); box.scrollTop = box.scrollHeight;
+    const time = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const meta = el('span', 'meta', time);
+    row.ts = m.ts; row.time = time; row.tick = own ? meta : null;
+    row.rx = el('span', 'rx');
+    row.append(meta, row.rx); react(row, m);
+    row.onclick = e => { if (!e.target.closest('button, audio')) messageMenu(s.ref, m, m.text); };
+    rows[s.key] = row; box.append(row); box.scrollTop = box.scrollHeight;
+    ticks();
     db.ref(`unreadCounts/${uid}/${p.uid}`).remove();
-  });
-  const removed = listen(q, 'child_removed', s => rows[s.key] && rows[s.key].remove());
-  chatOff = () => { added(); removed(); };
+    if (!own && !p.group) db.ref(`reads/${key}/${uid}`).set(m.ts);
+  }));
+  offs.push(listen(q, 'child_changed', s => rows[s.key] && react(rows[s.key], s.val())));
+  offs.push(listen(q, 'child_removed', s => rows[s.key] && rows[s.key].remove()));
+  chatOff = () => offs.forEach(f => f());
+}
+let typingTimer, recorder = null;
+function stopTyping() {
+  clearTimeout(typingTimer);
+  if (currentUser && currentChatPartner) db.ref(`typing/${chatKey(currentChatPartner)}/${currentUser.uid}`).remove();
 }
 function closeChat() {
+  if (recorder) { recorder.cancel = true; recorder.stop(); }
+  stopTyping();
   if (chatOff) chatOff();
   seenOnce.forEach(f => f()); seenOnce = [];
   chatOff = null; currentChatPartner = null;
-  $('chat-messages').replaceChildren();
+  $('chat-messages').replaceChildren(); $('chat-status').textContent = '';
 }
+$('chat-input').oninput = () => {
+  if (!currentChatPartner) return;
+  const ref = db.ref(`typing/${chatKey(currentChatPartner)}/${currentUser.uid}`);
+  ref.set(me.name); ref.onDisconnect().remove();
+  clearTimeout(typingTimer); typingTimer = setTimeout(stopTyping, 2000);
+};
+$('gallery-btn').onclick = () => $('gallery').click();
+$('gallery').onchange = e => {
+  const file = e.target.files[0], to = currentChatPartner, img = new Image();
+  img.onload = () => { if (currentChatPartner === to) send({ photo: shrink(img, img.width, img.height, 900) }); };
+  if (file) img.src = URL.createObjectURL(file);
+  e.target.value = '';
+};
+$('mic-btn').onclick = async () => {
+  if (recorder) return recorder.stop();
+  const to = currentChatPartner;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (currentChatPartner !== to || recorder) return stream.getTracks().forEach(t => t.stop());
+    const rec = recorder = new MediaRecorder(stream), parts = [];
+    const limit = setTimeout(() => rec.state === 'recording' && rec.stop(), 60000);
+    rec.ondataavailable = e => parts.push(e.data);
+    rec.onstop = () => {
+      clearTimeout(limit); stream.getTracks().forEach(t => t.stop());
+      recorder = null; $('mic-btn').classList.remove('rec');
+      if (rec.cancel) return;
+      const reader = new FileReader();
+      reader.onload = () => { if (currentChatPartner === to) send({ audio: reader.result }); };
+      reader.readAsDataURL(new Blob(parts, { type: rec.mimeType }));
+    };
+    rec.start(); $('mic-btn').classList.add('rec');
+  } catch (e) { fail(e); }
+};
+const filterChats = () => [...($('home-content').children || [])].forEach(r => r.classList.toggle('hidden', !r.textContent.toLowerCase().includes($('chat-search').value.toLowerCase())));
+$('chat-search').oninput = filterChats;
+new MutationObserver(filterChats).observe($('home-content'), { childList: true });
 async function send(data) {
   const p = currentChatPartner;
   if (!p) return;
@@ -558,7 +764,7 @@ async function send(data) {
 function sendMessage() {
   const text = $('chat-input').value.trim();
   if (!text) return;
-  $('chat-input').value = ''; send({ text });
+  $('chat-input').value = ''; stopTyping(); send({ text });
 }
 /* ===== Snap camera and stories ===== */
 const FILTERS = { Normal: 'none', 'B&W': 'grayscale(1)', Noir: 'grayscale(1) contrast(1.6)', Sepia: 'sepia(1)', Warm: 'sepia(.35) saturate(1.5)', Cool: 'hue-rotate(20deg) saturate(1.2)', Vintage: 'sepia(.5) contrast(.85) brightness(1.1)', Vivid: 'saturate(2)', Drama: 'contrast(1.7) brightness(.85)', Bright: 'brightness(1.35)', Dark: 'brightness(.65)', Fade: 'contrast(.7) brightness(1.15)', Dreamy: 'blur(1.5px) brightness(1.15) saturate(1.3)', Invert: 'invert(1)', Neon: 'saturate(3) hue-rotate(90deg)', Purple: 'sepia(1) hue-rotate(220deg) saturate(2)', Ocean: 'sepia(1) hue-rotate(160deg) saturate(2)', Rose: 'sepia(1) hue-rotate(300deg) saturate(2)', Emerald: 'sepia(1) hue-rotate(80deg) saturate(1.8)', Golden: 'sepia(.7) saturate(2.2) brightness(1.05)' };
